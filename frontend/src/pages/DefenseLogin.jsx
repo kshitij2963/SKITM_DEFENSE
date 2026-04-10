@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useSurveillance } from '../context/SurveillanceContext'
 import ElectricBackground from '../components/ElectricBackground'
+import LoginTransition from '../components/LoginTransition'
 
 export default function DefenseLogin() {
   const { setUser } = useSurveillance()
@@ -10,18 +11,24 @@ export default function DefenseLogin() {
   const [form, setForm] = useState({ badgeId: '', password: '', otp: '' })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [showTransition, setShowTransition] = useState(false)
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     if (!form.badgeId || !form.password) { setError('Badge ID and Password are required.'); return }
     setLoading(true); setError('')
     setUser({ role: 'defense', name: form.badgeId, id: form.badgeId, email: '', token: 'demo-token' })
+    setShowTransition(true)
+  }
+
+  const handleTransitionComplete = () => {
     navigate('/defense/live')
     setLoading(false)
   }
 
   return (
     <div className="login-page login-defense">
+      <LoginTransition show={showTransition} onComplete={handleTransitionComplete} />
       <ElectricBackground />
 
       {/* Floating animated card */}

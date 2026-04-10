@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useSurveillance } from '../context/SurveillanceContext'
 import ElectricBackground from '../components/ElectricBackground'
+import LoginTransition from '../components/LoginTransition'
 
 export default function CivilianLogin() {
   const { setUser } = useSurveillance()
@@ -10,18 +11,24 @@ export default function CivilianLogin() {
   const [form, setForm] = useState({ email: '', password: '' })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [showTransition, setShowTransition] = useState(false)
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     if (!form.email || !form.password) { setError('Email and Password are required.'); return }
     setLoading(true); setError('')
     setUser({ role: 'civilian', name: form.email.split('@')[0], id: '', email: form.email, token: 'demo-token' })
+    setShowTransition(true)
+  }
+
+  const handleTransitionComplete = () => {
     navigate('/civilian/live')
     setLoading(false)
   }
 
   return (
     <div className="login-page login-civilian">
+      <LoginTransition show={showTransition} onComplete={handleTransitionComplete} />
       <ElectricBackground />
 
       <motion.div
