@@ -7,7 +7,10 @@ const MAX_ALERTS = 10
 const DEDUP_WINDOW_MS = 3000
 
 export function SurveillanceProvider({ children }) {
-  const [user, setUserState]          = useState(null)
+  const [user, setUserState]          = useState(() => {
+    const savedUser = localStorage.getItem('ss_user')
+    return savedUser ? JSON.parse(savedUser) : null
+  })
   const [token, setToken]             = useState(() => localStorage.getItem('ss_token') || '')
   const [systemStatus, setSystemStatus] = useState('OPERATIONAL')
   const [wsConnected, setWsConnected] = useState(false)
@@ -28,10 +31,14 @@ export function SurveillanceProvider({ children }) {
 
   const setUser = useCallback((userData) => {
     setUserState(userData)
-    if (userData?.token) {
-      localStorage.setItem('ss_token', userData.token)
-      setToken(userData.token)
-    } else if (!userData) {
+    if (userData) {
+      localStorage.setItem('ss_user', JSON.stringify(userData))
+      if (userData.token) {
+        localStorage.setItem('ss_token', userData.token)
+        setToken(userData.token)
+      }
+    } else {
+      localStorage.removeItem('ss_user')
       localStorage.removeItem('ss_token')
       setToken('')
     }
@@ -50,7 +57,7 @@ export function SurveillanceProvider({ children }) {
   }, [user]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // WS alert: { type, camera_id, location, risk, risk_level, confidence,
-  //             image, message, timestamp, zone_type, alert_type }
+  //             image, message, timestamp, zone_type, alert_type, name, priority }
   const handleWsAlert = useCallback((payload) => {
     const camId = payload.camera_id
     const now   = Date.now()
@@ -61,24 +68,53 @@ export function SurveillanceProvider({ children }) {
 
     const ts   = new Date().toLocaleTimeString('en-GB', { hour12: false })
     const risk = payload.risk ?? 0
+    const isCriminal = payload.type === 'criminal_detected'
+    
+    // Debug criminal detection
+    if (isCriminal) {
+      console.log('🚨 Criminal Detection Alert:', payload)
+      console.log('Image path:', payload.image_path || payload.image)
+      console.log('Photo URL:', payload.photo_url)
+      console.log('Criminal name:', payload.name)
+    }
+    
+    // For criminal detection, try to get detection image first, then fallback to criminal's profile photo
+    let alertImage = payload.image_path || payload.image || null
+    if (isCriminal && !alertImage && payload.photo_url) {
+      alertImage = payload.photo_url
+    }
+    
     const newAlert = {
       id:         now,
       timestamp:  ts,
       zone:       payload.location  || '—',
-      type:       payload.alert_type || 'Intrusion',
-      severity:   riskLevelToSeverity(payload.risk_level, risk),
-      message:    payload.message   || `Detection on ${camId}`,
+      type:       isCriminal ? 'criminal_detected' : (payload.alert_type || 'Intrusion'),
+      severity:   isCriminal ? 'Critical' : riskLevelToSeverity(payload.risk_level, risk),
+      message:    isCriminal ? `🚨 HIGH THREAT: ${payload.name || 'Unknown Suspect'}` : (payload.message || `Detection on ${camId}`),
       status:     'Active',
       camera_id:  camId,
       location:   payload.location  || '',
-      risk_score: risk,
+      risk_score: isCriminal ? 100 : risk,
       confidence: payload.confidence || 0,
-      image:      payload.image      || null,
+      image:      alertImage,
+      image_path: alertImage,
       zone_type:  payload.zone_type  || null,
-      alert_type: payload.alert_type || null,
+      alert_type: isCriminal ? 'criminal_detected' : (payload.alert_type || null),
+      suspect_name: isCriminal ? payload.name : null,
+      priority:   isCriminal ? 'HIGH' : (payload.priority || 'NORMAL'),
     }
     setAlerts(prev => [newAlert, ...prev].slice(0, MAX_ALERTS))
-    if (newAlert.severity === 'Critical') setSystemStatus('ALERT')
+    
+    // Play alert sound for criminal detection
+    if (isCriminal) {
+      setSystemStatus('ALERT')
+      try {
+        const audio = new Audio('/alert-sound.mp3')
+        audio.play().catch(() => {/* ignore if sound fails */})
+      } catch (e) {/* ignore */}
+    } else if (newAlert.severity === 'Critical') {
+      setSystemStatus('ALERT')
+    }
   }, [])
 
   function riskLevelToSeverity(risk_level, risk) {

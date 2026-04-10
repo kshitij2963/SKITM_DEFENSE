@@ -9,6 +9,7 @@ const NAV = [
   { to: '/defense/threats',  icon: '◈', label: 'Threat Detection'  },
   { to: '/defense/zones',    icon: '⊞', label: 'Zone Management'   },
   { to: '/defense/alerts',   icon: '⚑', label: 'Alert Center'      },
+  { to: '/defense/faces',    icon: '🔍', label: 'Face Recognition'  },
   { to: '/defense/cameras',  icon: '📷', label: 'Camera Management' },
   { to: '/defense/settings', icon: '⚙', label: 'Camera Controls'   },
 ]

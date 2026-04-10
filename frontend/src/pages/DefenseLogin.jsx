@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useSurveillance } from '../context/SurveillanceContext'
-import ElectricBackground from '../components/ElectricBackground'
+import RadarMapBackground from '../components/RadarMapBackground'
 import LoginTransition from '../components/LoginTransition'
 
 export default function DefenseLogin() {
@@ -29,7 +29,7 @@ export default function DefenseLogin() {
   return (
     <div className="login-page login-defense">
       <LoginTransition show={showTransition} onComplete={handleTransitionComplete} />
-      <ElectricBackground />
+      <RadarMapBackground />
 
       {/* Floating animated card */}
       <motion.div
@@ -46,16 +46,19 @@ export default function DefenseLogin() {
 
         <div className="login-header">
           <div className="login-emblem">
-            <motion.div
-              className="emblem-shield lg"
-              animate={{ boxShadow: ['0 0 0px #00d4ff', '0 0 18px #00d4ff44', '0 0 0px #00d4ff'] }}
+            <motion.img
+              src="/logo.png"
+              alt="Suraksha Setu"
+              style={{ height: '60px', width: 'auto' }}
+              animate={{ 
+                filter: [
+                  'drop-shadow(0 0 0px #60a5fa)', 
+                  'drop-shadow(0 0 18px #60a5fa44)', 
+                  'drop-shadow(0 0 0px #60a5fa)'
+                ] 
+              }}
               transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-            >
-              <div className="tricolor-bar saffron" />
-              <div className="tricolor-bar white" />
-              <div className="tricolor-bar green" />
-              <span className="shield-icon">⛨</span>
-            </motion.div>
+            />
           </div>
           <div className="login-brand">
             <div className="login-title">SurakshaSetu</div>

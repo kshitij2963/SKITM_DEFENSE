@@ -25,12 +25,7 @@ export default function TopBar({ title }) {
   return (
     <header className="topbar">
       <div className="tb-brand">
-        <div className="emblem-shield">
-          <div className="tricolor-bar saffron" />
-          <div className="tricolor-bar white" />
-          <div className="tricolor-bar green" />
-          <span className="shield-icon">⛨</span>
-        </div>
+        <img src="/logo.png" alt="Suraksha Setu" className="tb-logo" />
         <div className="tb-brand-text">
           <div className="tb-title">SurakshaSetu</div>
           <div className="tb-page-title">{title}</div>

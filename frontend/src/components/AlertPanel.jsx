@@ -30,6 +30,7 @@ function getZoneTypeCfg(zoneType) {
 
 // Override severity color based on zone type
 function resolveAlertColor(alert) {
+  if (alert.alert_type === 'criminal_detected' || alert.type === 'criminal_detected') return '#dc2626'
   const ztCfg = getZoneTypeCfg(alert.zone_type)
   if (ztCfg) return ztCfg.color
   return SEV_CFG[alert.severity]?.color || '#22c55e'
@@ -39,12 +40,13 @@ const AlertCard = memo(function AlertCard({ alert, isNew, isPulsing }) {
   const cfg    = SEV_CFG[alert.severity] || SEV_CFG.Low
   const rColor = riskColor(alert.risk_score)
   const ztCfg  = getZoneTypeCfg(alert.zone_type)
-  const borderColor = ztCfg ? ztCfg.color : cfg.color
+  const isCriminal = alert.alert_type === 'criminal_detected' || alert.type === 'criminal_detected'
+  const borderColor = isCriminal ? '#dc2626' : (ztCfg ? ztCfg.color : cfg.color)
 
   return (
     <motion.div
-      className={`alert-card ${isNew ? 'alert-card-new' : ''} ${isPulsing ? 'alert-card-pulse' : ''}`}
-      style={{ borderLeftColor: borderColor }}
+      className={`alert-card ${isNew ? 'alert-card-new' : ''} ${isPulsing ? 'alert-card-pulse' : ''} ${isCriminal ? 'criminal-alert-card' : ''}`}
+      style={{ borderLeftColor: borderColor, borderLeftWidth: isCriminal ? '5px' : '3px' }}
       initial={{ opacity: 0, x: 16 }}
       animate={isPulsing
         ? { opacity: 1, x: [0, -4, 4, -3, 3, 0], boxShadow: [`0 0 0px ${borderColor}`, `0 0 14px ${borderColor}88`, `0 0 0px ${borderColor}`] }
@@ -53,6 +55,12 @@ const AlertCard = memo(function AlertCard({ alert, isNew, isPulsing }) {
       transition={{ duration: isPulsing ? 0.5 : 0.3, ease: 'easeOut' }}
       layout
     >
+      {isCriminal && (
+        <div className="criminal-card-badge">
+          <span className="criminal-badge-icon">🚨</span>
+          <span className="criminal-badge-text">HIGH THREAT</span>
+        </div>
+      )}
       {(alert.image || alert.image_path) && (
         <img
           src={getImageUrl(alert.image || alert.image_path)}
@@ -63,19 +71,26 @@ const AlertCard = memo(function AlertCard({ alert, isNew, isPulsing }) {
       )}
       <div className="alert-card-body">
         <div className="alert-card-top">
+          {isCriminal && alert.suspect_name && (
+            <span className="criminal-suspect-badge">
+              Suspect: {alert.suspect_name}
+            </span>
+          )}
           {/* Zone type badge — shown only for restricted/safe */}
-          {ztCfg?.label && (
+          {!isCriminal && ztCfg?.label && (
             <span className="alert-zone-type-badge" style={{ color: ztCfg.color, background: ztCfg.bg }}>
               {ztCfg.label}
             </span>
           )}
-          <span className="alert-card-type">{alert.type}</span>
+          <span className="alert-card-type" style={{ fontWeight: isCriminal ? 700 : 400, color: isCriminal ? '#dc2626' : 'inherit' }}>
+            {isCriminal ? '🚨 CRIMINAL DETECTED' : alert.type}
+          </span>
           <span className="alert-card-sev" style={{ color: cfg.color, background: cfg.bg }}>{alert.severity}</span>
           <span className={`alert-card-status ${alert.status === 'Active' ? 'status-active' : 'status-resolved'}`}>
             {alert.status}
           </span>
         </div>
-        <div className="alert-card-msg">{alert.message}</div>
+        <div className="alert-card-msg" style={{ fontWeight: isCriminal ? 600 : 400 }}>{alert.message}</div>
         <div className="alert-card-meta">
           <span>{alert.camera_id || alert.zone}</span>
           {alert.zone_type && (
@@ -85,7 +100,7 @@ const AlertCard = memo(function AlertCard({ alert, isNew, isPulsing }) {
           )}
           <span>{alert.timestamp}</span>
           {alert.risk_score != null && (
-            <span className="alert-risk" style={{ color: rColor }}>Risk: {alert.risk_score}</span>
+            <span className="alert-risk" style={{ color: rColor, fontWeight: isCriminal ? 700 : 400 }}>Risk: {alert.risk_score}</span>
           )}
         </div>
       </div>

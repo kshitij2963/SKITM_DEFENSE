@@ -23,42 +23,19 @@ export default function LoginTransition({ show, onComplete }) {
           gap: '20px'
         }}
       >
-        {/* Emblem */}
-        <motion.div
-          initial={{ scale: 0, rotate: -180 }}
-          animate={{ scale: 1, rotate: 0 }}
+        {/* Logo */}
+        <motion.img
+          src="/logo.png"
+          alt="Suraksha Setu"
+          initial={{ scale: 0, rotate: -180, opacity: 0 }}
+          animate={{ scale: 1, rotate: 0, opacity: 1 }}
           transition={{ duration: 0.8, ease: 'easeOut' }}
           style={{
-            width: '80px',
-            height: '92px',
-            borderRadius: '8px 8px 32px 32px',
-            display: 'flex',
-            flexDirection: 'column',
-            overflow: 'hidden',
-            boxShadow: '0 8px 32px rgba(0,0,0,0.8), 0 0 40px rgba(255,153,51,0.3)',
-            position: 'relative'
+            height: '120px',
+            width: 'auto',
+            filter: 'drop-shadow(0 8px 32px rgba(0,0,0,0.8)) drop-shadow(0 0 40px rgba(96,165,250,0.3))'
           }}
-        >
-          <div style={{ flex: 1, background: '#ff9933' }} />
-          <div style={{ flex: 1, background: '#ffffff' }} />
-          <div style={{ flex: 1, background: '#138808' }} />
-          <motion.span
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.5, duration: 0.5 }}
-            style={{
-              position: 'absolute',
-              top: '50%',
-              left: '50%',
-              transform: 'translate(-50%, -50%)',
-              fontSize: '32px',
-              textShadow: '0 2px 8px rgba(0,0,0,0.9)',
-              zIndex: 2
-            }}
-          >
-            ⛨
-          </motion.span>
-        </motion.div>
+        />
 
         {/* Text Animation */}
         <motion.div
